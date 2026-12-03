@@ -31,9 +31,11 @@ El proyecto inicial tenía `expo ~57.0.24`. La guía pide SDK 58, así que prime
 | ESLint con la configuración de Expo 58 | 0 advertencias, ejecutado en un entorno aislado |
 | Exportación Android | Metro produjo el bundle Hermes |
 | Generación nativa Android | `expo prebuild` completado en la copia aislada |
-| Expo Go 58.0.6 en Pixel 7 virtual | `12.5 × 4 = 50`, [captura](evidencias-laboratorio/Prueba-Expo-Go-SDK58.png) |
+| Expo Go 58.0.6 en Pixel 7 virtual | `12.5 × 4 = 50` en ambos temas · [claro](evidencias-laboratorio/Prueba-Expo-Go-SDK58.png) · [oscuro](evidencias-laboratorio/Prueba-tema-oscuro-SDK58.png) |
 
-Además, una prueba de interacción verificó la operación decimal, el mensaje de división por cero y la recuperación con el teclado. La prueba en Expo Go se realizó antes de instalar un APK independiente.
+Además, una prueba de interacción verificó la operación decimal, el mensaje de división por cero y la recuperación con el teclado. Expo Go se usó para probar la app con el servidor de desarrollo.
+
+Los builds se solicitaron con la primera implementación del desplazamiento de la pantalla. La rama de entrega usa `FlatList` para cumplir la verificación local del repositorio. Se repitieron las pruebas de interacción con el ajuste y se conservaron las 19 teclas y las operaciones.
 
 ## Perfiles y checkpoints de las páginas 3 y 4
 
@@ -44,14 +46,14 @@ Además, una prueba de interacción verificó la operación decimal, el mensaje 
 
 El `eas.json` usa `cli.appVersionSource: remote`. El perfil `production` usa `autoIncrement: true`, así que Expo incrementa el `versionCode` del build Android. La versión visible sigue siendo `1.0.0`. [Versiones de compilación en Expo](https://docs.expo.dev/build-reference/app-versions/).
 
-Los builds se solicitaron con la primera implementación del desplazamiento. La rama de entrega usa `FlatList` para cumplir la verificación local. Las pruebas confirmaron que conserva las 19 teclas y las operaciones.
+## Estado de los builds en Expo
 
-## Seguimiento de la compilación
+Las comprobaciones locales están completas. La instalación física del APK queda pendiente hasta verificar el artefacto y probarlo en Android.
 
-Entrega en curso. Las comprobaciones locales de SDK 58 están aprobadas y los dos builds Android están registrados en Expo. Las descargas y la prueba del APK se añadirán tras la finalización.
-
-- [APK preview, versión 1.0.0 y versionCode 1](https://expo.dev/accounts/sandoval_juan/projects/calculadora-pam-juan-sandoval/builds/0b312633-8720-4310-b28b-c45a2d910f69).
-- [AAB production, versión 1.0.0 y versionCode 2](https://expo.dev/accounts/sandoval_juan/projects/calculadora-pam-juan-sandoval/builds/5293e62f-3f78-4805-8a65-d0dd4537afbb).
+| Perfil | Estado consultado | Versión | `versionCode` | Ficha |
+| --- | --- | --- | --- | --- |
+| preview | IN_QUEUE | 1.0.0 | 1 | [Ficha de Expo](https://expo.dev/accounts/sandoval_juan/projects/calculadora-pam-juan-sandoval/builds/0b312633-8720-4310-b28b-c45a2d910f69) |
+| production | IN_QUEUE | 1.0.0 | 2 | [Ficha de Expo](https://expo.dev/accounts/sandoval_juan/projects/calculadora-pam-juan-sandoval/builds/5293e62f-3f78-4805-8a65-d0dd4537afbb) |
 
 ## Respuestas a las preguntas 27–31 de la página 7
 
