@@ -1,47 +1,51 @@
+import * as Haptics from 'expo-haptics';
 import { Pressable, Text } from 'react-native';
 
-import * as Haptics from 'expo-haptics';
-
-import { Colors } from '@/constants/Colors';
 import { globalStyles } from '@/styles/global-styles';
 
 interface Props {
   label: string;
-  color?: string;
-  blackText?: boolean;
+  accessibilityLabel?: string;
+  backgroundColor: string;
+  textColor: string;
   doubleSize?: boolean;
+  tall?: boolean;
   onPress: () => void;
 }
 
 const CalculatorButton = ({
   label,
-  color = Colors.darkGray,
-  blackText = false,
+  accessibilityLabel = label,
+  backgroundColor,
+  textColor,
   doubleSize = false,
+  tall = false,
   onPress,
-}: Props) => {
-  return (
-    <Pressable
-      style={({ pressed }) => ({
-        ...globalStyles.button,
-        backgroundColor: color,
-        opacity: pressed ? 0.8 : 1,
-        width: doubleSize ? 180 : 80,
-      })}
-      onPress={() => {
-        Haptics.selectionAsync();
-        onPress();
-      }}
+}: Props) => (
+  <Pressable
+    accessibilityRole="button"
+    accessibilityLabel={accessibilityLabel}
+    style={({ pressed }) => [
+      globalStyles.button,
+      doubleSize && globalStyles.wideButton,
+      tall && globalStyles.tallButton,
+      { backgroundColor, opacity: pressed ? 0.76 : 1 },
+    ]}
+    onPress={() => {
+      onPress();
+      void Haptics.selectionAsync().catch(() => {
+        // La respuesta táctil es opcional y varía según el dispositivo.
+      });
+    }}
+  >
+    <Text
+      style={[globalStyles.buttonText, { color: textColor }]}
+      numberOfLines={1}
+      adjustsFontSizeToFit
     >
-      <Text
-        style={{
-          ...globalStyles.buttonText,
-          color: blackText ? 'black' : 'white',
-        }}
-      >
-        {label}
-      </Text>
-    </Pressable>
-  );
-};
+      {label}
+    </Text>
+  </Pressable>
+);
+
 export default CalculatorButton;

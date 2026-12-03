@@ -1,55 +1,77 @@
-import { Colors } from '@/constants/Colors';
 import { StyleSheet } from 'react-native';
+
+const keyGap = 10;
 
 export const globalStyles = StyleSheet.create({
   background: {
     flex: 1,
-    backgroundColor: Colors.background,
   },
-
   calculatorContainer: {
-    flex: 1,
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingVertical: 16,
+    paddingHorizontal: 14,
+    gap: keyGap,
+  },
+  calculatorWidth: {
+    width: '100%',
+    maxWidth: 480,
+    alignSelf: 'center',
+  },
+  calculatorHeader: {
+    gap: 16,
+    marginBottom: 16 - keyGap,
+  },
+  title: {
+    fontSize: 22,
+    fontWeight: '700',
+  },
+  display: {
+    minHeight: 126,
     justifyContent: 'flex-end',
-    paddingBottom: 20,
+    gap: 2,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderRadius: 20,
   },
-
   mainResult: {
-    color: Colors.textPrimary,
-    fontSize: 70,
+    fontSize: 46,
     textAlign: 'right',
-    fontWeight: '400',
-    // fontFamily: 'SpaceMono',
+    fontVariant: ['tabular-nums'],
   },
-
   subResult: {
-    color: Colors.textSecondary,
-    fontSize: 40,
+    fontSize: 16,
     textAlign: 'right',
-    fontWeight: '300',
+    fontVariant: ['tabular-nums'],
   },
-
+  message: {
+    fontSize: 15,
+    textAlign: 'right',
+  },
   row: {
     flexDirection: 'row',
-    justifyContent: 'center',
-    marginBottom: 18,
-    paddingHorizontal: 10,
+    gap: keyGap,
   },
-
   button: {
-    height: 80,
-    width: 80,
-    backgroundColor: Colors.darkGray,
-    borderRadius: 100,
+    flex: 1,
+    minWidth: 44,
+    minHeight: 54,
+    paddingVertical: 10,
+    paddingHorizontal: 4,
+    borderRadius: 16,
     justifyContent: 'center',
-    marginHorizontal: 10,
   },
-
+  tallButton: {
+    minHeight: 68,
+  },
+  wideButton: {
+    flexGrow: 2,
+    flexBasis: keyGap,
+  },
   buttonText: {
     textAlign: 'center',
-    padding: 10,
-    fontSize: 30,
-    color: Colors.textPrimary,
-    fontWeight: '300',
-    fontFamily: 'SpaceMono',
+    fontSize: 25,
+    fontWeight: '600',
   },
 });

@@ -1,171 +1,172 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from 'react';
 
 enum Operator {
-  add = "+",
-  subtract = "-",
-  multiply = "x",
-  divide = "÷",
+  add = '+',
+  subtract = '-',
+  multiply = 'x',
+  divide = '÷',
+}
+
+type Operation = { left: string; operator: Operator };
+type Calculation = { value: number } | { error: string };
+type CalculatorState =
+  | { kind: 'entry'; value: string; pending?: Operation }
+  | { kind: 'waiting'; pending: Operation }
+  | { kind: 'result'; value: string; expression: string }
+  | { kind: 'error'; message: string; expression: string };
+
+const initialState: CalculatorState = { kind: 'entry', value: '0' };
+const maxEntryDigits = 15;
+
+function getExpression({ left, operator }: Operation, value = '') {
+  return value ? `${left} ${operator} ${value}` : `${left} ${operator}`;
+}
+
+function calculate({ left, operator }: Operation, right: string): Calculation {
+  const first = Number(left);
+  const second = Number(right);
+  let value: number;
+
+  switch (operator) {
+    case Operator.add:
+      value = first + second;
+      break;
+    case Operator.subtract:
+      value = first - second;
+      break;
+    case Operator.multiply:
+      value = first * second;
+      break;
+    case Operator.divide:
+      if (second === 0) return { error: 'No se puede dividir entre cero.' };
+      value = first / second;
+      break;
+  }
+
+  if (!Number.isFinite(value)) return { error: 'Resultado fuera de rango.' };
+
+  // Quita el ruido de coma flotante sin redondear diferencias mayores.
+  const rounded = Number(value.toPrecision(15));
+  if (!Number.isSafeInteger(value) && Math.abs(value - rounded) <= Math.abs(value) * Number.EPSILON) {
+    return { value: rounded };
+  }
+  return { value };
+}
+
+function appendKey(current: string, key: string) {
+  if (key === '.') return current.includes('.') ? current : current + key;
+  if (current === '0') return key;
+  if (current === '-0') return '-' + key;
+  if (current.replace(/[^0-9]/g, '').length >= maxEntryDigits) return current;
+  return current + key;
 }
 
 export const useCalculator = () => {
-  const [formula, setFormula] = useState("0");
+  const [state, setState] = useState<CalculatorState>(initialState);
 
-  const [numero, setNumero] = useState("0");
-  const [prevNumero, setPrevNumero] = useState("0");
+  const numero = state.kind === 'entry' || state.kind === 'result' ? state.value : '0';
+  const pending = state.kind === 'entry' || state.kind === 'waiting' ? state.pending : undefined;
+  const partial = state.kind === 'entry' && pending ? calculate(pending, numero) : undefined;
+  const subtotal = partial && 'value' in partial ? String(partial.value) : undefined;
+  const prevNumero = subtotal ?? (partial ? '0' : pending?.left ?? numero);
+  const error = state.kind === 'error' ? state.message : undefined;
+  const formula = error
+    ? 'Error'
+    : pending ? getExpression(pending, state.kind === 'entry' ? numero : '') : numero;
+  const expression = state.kind === 'error' || state.kind === 'result'
+    ? state.expression
+    : pending ? getExpression(pending, state.kind === 'entry' ? numero : '') : '';
 
-  const lastOperation = useRef<Operator | null>(null);
+  const limpiar = () => setState(initialState);
 
-  useEffect(() => {
-    if (lastOperation.current) {
-      const primeraParteFormula = formula.split(" ").at(0);
-      setFormula(`${primeraParteFormula} ${lastOperation.current} ${numero}`);
-    } else {
-      setFormula(numero);
-    }
-  }, [numero]);
+  const construirNumero = (key: string) => {
+    if (!/^[0-9.]$/.test(key)) return;
 
-  useEffect(() => {
-    const subResultado = calcularSubResultado();
-    setPrevNumero(`${subResultado}`);
-  }, [formula]);
+    setState((current) => {
+      if (current.kind === 'entry') {
+        return { ...current, value: appendKey(current.value, key) };
+      }
 
-  const limpiar = () => {
-    //Limpiar todo
-    setFormula("0");
-    setNumero("0");
-    setPrevNumero("0");
-    lastOperation.current = null;
+      return {
+        kind: 'entry',
+        value: appendKey('0', key),
+        pending: current.kind === 'waiting' ? current.pending : undefined,
+      };
+    });
   };
 
   const invertirSigno = () => {
-    //intercambiar de signo +/-
-    if (numero.includes("-")) {
-      return setNumero(numero.replace("-", ""));
-    }
-    setNumero("-" + numero);
+    setState((current) => {
+      if (current.kind === 'error') return initialState;
+      if (current.kind === 'waiting') return { ...current, kind: 'entry', value: '-0' };
+      const value = current.value.startsWith('-') ? current.value.slice(1) : '-' + current.value;
+      return { ...current, value };
+    });
   };
 
   const borrarUltimo = () => {
-    //borra lo último digitado
-    let signoActual = "";
-    let numeroTemporal = numero;
-
-    if (numero.includes("-")) {
-      signoActual = "-";
-      numeroTemporal = numero.substring(1);
-    }
-
-    if (numeroTemporal.length > 1) {
-      return setNumero(signoActual + numeroTemporal.slice(0, -1));
-    }
-
-    setNumero("0");
+    setState((current) => {
+      if (current.kind === 'waiting') return current;
+      if (current.kind !== 'entry') return initialState;
+      const value = current.value.slice(0, -1);
+      return { ...current, value: value && value !== '-' ? value : '0' };
+    });
   };
 
-  const setLastnumero = () => {
-    calcularResultado();
+  const selectOperator = (operator: Operator) => {
+    setState((current) => {
+      if (current.kind === 'error') return current;
+      if (current.kind === 'waiting') {
+        return { ...current, pending: { ...current.pending, operator } };
+      }
 
-    if (numero.endsWith(".")) {
-      setPrevNumero(numero.slice(0, -1));
-    } else {
-      setPrevNumero(numero);
-    }
-
-    setNumero("0");
+      let left = String(Number(current.value));
+      if (current.kind === 'entry' && current.pending) {
+        const calculation = calculate(current.pending, current.value);
+        if ('error' in calculation) {
+          return {
+            kind: 'error',
+            message: calculation.error,
+            expression: getExpression(current.pending, current.value),
+          };
+        }
+        left = String(calculation.value);
+      }
+      return { kind: 'waiting', pending: { left, operator } };
+    });
   };
 
-  const dividirOperation = () => {
-    setLastnumero();
-    lastOperation.current = Operator.divide;
-  };
-
-  const multiplicarOperation = () => {
-    setLastnumero();
-    lastOperation.current = Operator.multiply;
-  };
-
-  const restarOperation = () => {
-    setLastnumero();
-    lastOperation.current = Operator.subtract;
-  };
-
-  const sumarOperation = () => {
-    setLastnumero();
-    lastOperation.current = Operator.add;
-  };
-
-  const calcularSubResultado = () => {
-    const [primerValor, operacion, segundoValor] = formula.split(" ");
-
-    const numero1 = Number(primerValor);
-    const numero2 = Number(segundoValor);
-
-    if (isNaN(numero2)) return numero1;
-
-    switch (operacion) {
-      case Operator.add:
-        return numero1 + numero2;
-      case Operator.subtract:
-        return numero1 - numero2;
-      case Operator.multiply:
-        return numero1 * numero2;
-      case Operator.divide:
-        if (numero2 === 0) return 0;
-        return numero1 / numero2;
-      default:
-        throw new Error(`Operación ${operacion} no implementada`);
-    }
-  };
+  const calcularSubResultado = () => Number(prevNumero);
 
   const calcularResultado = () => {
-    const resultado = calcularSubResultado();
-    setFormula(`${resultado}`);
+    setState((current) => {
+      if (current.kind !== 'entry' || !current.pending) return current;
 
-    lastOperation.current = null;
-    setPrevNumero("0");
-  };
-
-  const construirNumero = (numeroString: string) => {
-    // mostrar el numero grande en el Display.
-    if (numero.includes(".") && numeroString === ".") return;
-
-    if (numero.startsWith("0") || numero.startsWith("-0")) {
-      if (numeroString === ".") {
-        return setNumero(numero + numeroString);
-      }
-
-      if (numeroString === "0" && numero.includes(".")) {
-        return setNumero(numero + numeroString);
-      }
-
-      if (numeroString !== "0" && !numero.includes(".")) {
-        return setNumero(numeroString);
-      }
-
-      if (numeroString === "0" && !numero.includes(".")) {
-        return;
-      }
-    }
-
-    setNumero(numero + numeroString);
+      const calculation = calculate(current.pending, current.value);
+      const completedExpression = getExpression(current.pending, current.value);
+      return 'error' in calculation
+        ? { kind: 'error', message: calculation.error, expression: completedExpression }
+        : { kind: 'result', value: String(calculation.value), expression: completedExpression };
+    });
   };
 
   return {
-    // Props
     formula,
     numero,
     prevNumero,
-
-    // Methods
+    expression,
+    error,
+    subtotal,
+    waiting: state.kind === 'waiting',
+    resultReady: state.kind === 'result',
     construirNumero,
     limpiar,
     invertirSigno,
     borrarUltimo,
-
-    dividirOperation,
-    multiplicarOperation,
-    restarOperation,
-    sumarOperation,
+    dividirOperation: () => selectOperator(Operator.divide),
+    multiplicarOperation: () => selectOperator(Operator.multiply),
+    restarOperation: () => selectOperator(Operator.subtract),
+    sumarOperation: () => selectOperator(Operator.add),
     calcularSubResultado,
     calcularResultado,
   };

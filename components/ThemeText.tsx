@@ -5,20 +5,19 @@ interface Props extends TextProps {
   variant?: 'h1' | 'h2';
 }
 
-const ThemeText = ({ children, variant = 'h1', ...rest }: Props) => {
-  return (
-    <Text
-      style={[
-        { color: 'white', fontFamily: 'SpaceMono' },
-        variant === 'h1' && globalStyles.mainResult,
-        variant === 'h2' && globalStyles.subResult,
-      ]}
-      numberOfLines={1}
-      adjustsFontSizeToFit
-      {...rest}
-    >
-      {children}
-    </Text>
-  );
-};
+const ThemeText = ({ children, variant = 'h1', style, ...rest }: Props) => (
+  <Text
+    style={[
+      variant === 'h1' ? globalStyles.mainResult : globalStyles.subResult,
+      { fontFamily: 'SpaceMono' },
+      style,
+    ]}
+    numberOfLines={1}
+    adjustsFontSizeToFit
+    {...rest}
+  >
+    {children}
+  </Text>
+);
+
 export default ThemeText;
